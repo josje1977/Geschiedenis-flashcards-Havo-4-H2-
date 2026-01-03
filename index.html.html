@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geschiedenis Hoofdstuk 2 - Flashcards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c5f2d;
+            --secondary: #f4a261;
+            --accent: #e76f51;
+            --bg: #fef9f3;
+            --card-bg: #fffef9;
+            --text: #1a1a1a;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Archivo', sans-serif;
+            background: linear-gradient(135deg, #fef9f3 0%, #f5e6d3 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 3px 3px 0 var(--secondary);
+            margin-bottom: 10px;
+            font-family: 'Indie Flower', cursive;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-btn {
+            padding: 20px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .category-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .category-btn:hover::before {
+            left: 0;
+        }
+
+        .category-btn:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .category-btn .count {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+            animation: fadeIn 0.8s ease 0.4s both;
+        }
+
+        .progress {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Archivo', sans-serif;
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e89554;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease 0.6s both;
+        }
+
+        .card {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border: 4px solid var(--primary);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e4620 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-content {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+
+        .card-front .card-content {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-back .card-content {
+            font-size: 1.3rem;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .card-front .flip-hint {
+            color: var(--accent);
+        }
+
+        .hint-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px var(--shadow);
+            z-index: 10;
+        }
+
+        .hint-button:hover {
+            background: #e89554;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .hint-display {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(244, 162, 97, 0.95);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            animation: slideUp 0.4s ease;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            animation: fadeIn 0.8s ease 0.8s both;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #d45a3c;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .mastered-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 3px dashed var(--secondary);
+            animation: fadeIn 0.8s ease 1s both;
+        }
+
+        .mastered-section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .mastered-btn {
+            margin-top: 15px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .mastered-btn:hover {
+            background: #1e4620;
+        }
+
+        .mastered-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .mastered-tag {
+            background: var(--secondary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .category-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--secondary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--primary);
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-family: 'Indie Flower', cursive;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                height: 350px;
+            }
+
+            .card-content {
+                font-size: 1.2rem;
+            }
+
+            .card-back .card-content {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .control-buttons {
+                width: 100%;
+            }
+
+            button {
+                flex: 1;
+            }
+        }
+
+        /* Confetti animatie voor mijlpalen */
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            opacity: 0;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .confetti.active {
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        /* Modal voor sessie samenvatting */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        /* Welkomstscherm */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fef9f3 0%, #f5e6d3 100%);
+            z-index: 3000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .welcome-screen.hidden {
+            display: none;
+        }
+
+        .welcome-content {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.15);
+            border: 4px solid var(--primary);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: slideDown 0.6s ease;
+        }
+
+        .welcome-content h1 {
+            font-family: 'Indie Flower', cursive;
+            font-size: 3rem;
+            color: var(--primary);
+            text-shadow: 3px 3px 0 var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .welcome-content p {
+            font-size: 1.2rem;
+            color: var(--text);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .name-input-group {
+            margin-bottom: 30px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 1.3rem;
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            font-family: 'Archivo', sans-serif;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: var(--bg);
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(231, 111, 81, 0.1);
+            transform: scale(1.02);
+        }
+
+        .name-input::placeholder {
+            color: #aaa;
+            font-weight: 400;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, var(--accent), #d45a3c);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(231, 111, 81, 0.3);
+            font-family: 'Archivo', sans-serif;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(231, 111, 81, 0.4);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Timer selectie scherm */
+        .timer-selection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fef9f3 0%, #f5e6d3 100%);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .timer-selection.hidden {
+            display: none;
+        }
+
+        .timer-selection h2 {
+            font-family: 'Indie Flower', cursive;
+            font-size: 2.5rem;
+            color: var(--primary);
+            text-shadow: 2px 2px 0 var(--secondary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .timer-selection .subtitle-timer {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .timer-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .timer-option {
+            background: white;
+            border: 4px solid var(--primary);
+            border-radius: 20px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        .timer-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px var(--shadow);
+            background: var(--primary);
+            color: white;
+        }
+
+        .timer-option .time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Indie Flower', cursive;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .timer-option:hover .time {
+            color: white;
+        }
+
+        .timer-option .label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .timer-option:hover .label {
+            color: white;
+        }
+
+        .timer-warning {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--accent);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 3000;
+            animation: pulse 0.5s ease infinite;
+            display: none;
+        }
+
+        .timer-warning.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+            padding: 5px 10px;
+        }
+
+        .modal h2 {
+            color: var(--primary);
+            font-family: 'Indie Flower', cursive;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--bg);
+            border-radius: 10px;
+            font-size: 1.1rem;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .grade-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary), #1e4620);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .grade-number {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'Indie Flower', cursive;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .grade-label {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .percentage-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .percentage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        /* Quiz styling - TikTok style */
+        .quiz-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            z-index: 2500;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .quiz-container.active {
+            display: flex;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .quiz-progress-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.3s ease;
+        }
+
+        .quiz-question-number {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .quiz-streak {
+            background: var(--accent);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            animation: pulse 0.5s ease;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.4s ease;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 600px;
+            margin: 20px auto;
+            width: 100%;
+        }
+
+        .quiz-type-label {
+            background: var(--secondary);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .quiz-question {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-option {
+            background: var(--bg);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            border-color: var(--accent);
+        }
+
+        .quiz-option.correct {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .quiz-option.incorrect {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        .quiz-option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Swipe cards */
+        .swipe-container {
+            position: relative;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .swipe-card {
+            position: absolute;
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            padding: 30px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: grab;
+            transition: transform 0.3s ease;
+        }
+
+        .swipe-card:active {
+            cursor: grabbing;
+        }
+
+        .swipe-hints {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 0 30px;
+        }
+
+        .swipe-hint {
+            font-size: 1.2rem;
+            font-weight: 700;
+            opacity: 0.5;
+        }
+
+        .swipe-hint.left {
+            color: #f44336;
+        }
+
+        .swipe-hint.right {
+            color: #4caf50;
+        }
+
+        /* Quick choice buttons */
+        .quick-choice {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .quick-btn {
+            padding: 40px 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+
+        .quick-btn .emoji {
+            font-size: 3rem;
+        }
+
+        .quiz-feedback {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            min-height: 40px;
+        }
+
+        .quiz-feedback.correct {
+            color: #4caf50;
+        }
+
+        .quiz-feedback.incorrect {
+            color: #f44336;
+        }
+
+        .quiz-next-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(231, 111, 81, 0.4);
+        }
+
+        /* Quiz results */
+        .quiz-results {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .quiz-results h2 {
+            font-size: 3rem;
+            font-family: 'Indie Flower', cursive;
+            margin-bottom: 20px;
+        }
+
+        .quiz-score {
+            font-size: 6rem;
+            font-weight: 700;
+            font-family: 'Indie Flower', cursive;
+            margin: 20px 0;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+        }
+
+        .quiz-grade {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Welkomstscherm -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="welcome-icon">👋</div>
+            <h1>Welkom!</h1>
+            <p>Klaar om geschiedenis te rocken?<br>Laten we beginnen!</p>
+            <div class="name-input-group">
+                <input 
+                    type="text" 
+                    id="nameInput" 
+                    class="name-input" 
+                    placeholder="Typ hier je naam..."
+                    maxlength="20"
+                    autocomplete="off"
+                />
+            </div>
+            <button class="start-button" onclick="saveName()" id="startButton">
+                🚀 Start Leren!
+            </button>
+        </div>
+    </div>
+
+    <!-- Timer Selectie Scherm -->
+    <div class="timer-selection hidden" id="timerSelection">
+        <h2>⏰ Hoeveel tijd heb je, <span id="userName1">Fabian</span>?</h2>
+        <p class="subtitle-timer">Kies je studietijd en laten we beginnen!</p>
+        <div class="timer-options">
+            <div class="timer-option" onclick="startSession(5)">
+                <div class="time">5</div>
+                <div class="label">minuten</div>
+            </div>
+            <div class="timer-option" onclick="startSession(10)">
+                <div class="time">10</div>
+                <div class="label">minuten</div>
+            </div>
+            <div class="timer-option" onclick="startSession(15)">
+                <div class="time">15</div>
+                <div class="label">minuten</div>
+            </div>
+            <div class="timer-option" onclick="startSession(25)">
+                <div class="time">25</div>
+                <div class="label">minuten</div>
+            </div>
+            <div class="timer-option" onclick="startSession(0)">
+                <div class="time">∞</div>
+                <div class="label">Geen limiet</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer waarschuwing -->
+    <div class="timer-warning" id="timerWarning">
+        ⏰ Tijd is bijna om!<br>
+        <span style="font-size: 1rem; font-weight: 400;">Nog 1 minuut!</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>📚 Geschiedenis Flashcards</h1>
+            <div class="subtitle">Hoofdstuk 2 - Havo 4 | Voor <span id="userName2">Fabian</span> 💪</div>
+            <div id="motivationMessage" style="margin-top: 15px; font-size: 1.2rem; color: var(--accent); font-weight: 600; font-family: 'Indie Flower', cursive;"></div>
+        </header>
+
+        <div class="category-selector" id="categorySelector"></div>
+
+        <div class="controls">
+            <div class="progress" id="progress"></div>
+            <div class="progress" id="timer" style="background: linear-gradient(135deg, var(--accent), #d45a3c); color: white;">
+                ⏱️ <span id="timerDisplay">00:00</span>
+            </div>
+            <div class="control-buttons">
+                <button class="btn-primary" onclick="shuffleCards()">🔀 Shuffle</button>
+                <button class="btn-primary" onclick="startQuiz()" style="background: linear-gradient(135deg, #e76f51, #d45a3c);">🎯 Start Quiz!</button>
+            </div>
+        </div>
+
+        <div id="cardArea"></div>
+
+    </div>
+
+    <!-- Modal voor sessie samenvatting -->
+    <div class="modal" id="summaryModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeSummary()">✕</button>
+            <h2>📊 Jouw Voortgang</h2>
+            <div id="summaryContent"></div>
+        </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div class="quiz-container" id="quizContainer">
+        <div class="quiz-header">
+            <div class="quiz-question-number" id="quizQuestionNumber">Vraag 1/10</div>
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quizProgressFill" style="width: 10%"></div>
+            </div>
+            <div class="quiz-streak" id="quizStreak" style="display: none;">🔥 0</div>
+        </div>
+        <div id="quizContent"></div>
+    </div>
+
+    <script>
+        const flashcardsData = {
+  "leerdoelen": [
+    {
+      "front": "Wat zijn de oorzaken van de Europese expansie vanaf 1400?",
+      "back": "De Europese expansie begon doordat Europeanen op zoek gingen naar nieuwe handelsroutes, vooral voor specerijen, en doordat vorsten macht en rijkdom wilden vergroten.",
+      "category": "2.1 Wereldwijde contacten",
+      "hint": "specerijen"
+    },
+    {
+      "front": "Welke wereldwijde culturele, economische, politieke en demografische gevolgen had de Europese expansie?",
+      "back": "Europa kwam centraal te staan in een wereldwijd handelsnetwerk. Europese cultuur en christendom verspreidden zich. Europese staten kregen meer macht. In Amerika daalde de bevolking sterk door geweld, ziektes en dwangarbeid.",
+      "category": "2.1 Wereldwijde contacten",
+      "hint": "handelsnetwerk"
+    },
+    {
+      "front": "Welk verband bestaat er tussen het humanisme en de renaissance?",
+      "back": "Het humanisme vormde de basis van de renaissance doordat geleerden zich richtten op de klassieke oudheid en de mens centraal stelden.",
+      "category": "2.2 De renaissance",
+      "hint": "klassieke oudheid"
+    },
+    {
+      "front": "Hoe veranderden het mensbeeld en het wereldbeeld tijdens de renaissance?",
+      "back": "Mensen kregen meer vertrouwen in hun eigen kunnen en gingen het aardse leven belangrijker vinden, naast het geloof in God.",
+      "category": "2.2 De renaissance",
+      "hint": "vertrouwen"
+    },
+    {
+      "front": "Waarom begon de renaissance in Italië en hoe verspreidde deze zich?",
+      "back": "De renaissance begon in Italië door handel, rijkdom en belangstelling voor de klassieke oudheid en verspreidde zich via steden en de boekdrukkunst.",
+      "category": "2.2 De renaissance",
+      "hint": "boekdrukkunst"
+    },
+    {
+      "front": "Waarom is er geen scherpe breuk tussen middeleeuwen en renaissance?",
+      "back": "Veel ideeën uit de middeleeuwen bleven bestaan en de renaissance bouwde hierop voort.",
+      "category": "2.2 De renaissance",
+      "hint": "voortbouwen"
+    },
+    {
+      "front": "Welke kritiek had Maarten Luther op de katholieke kerk? (met voorbeelden)",
+      "back": "Luther bekritiseerde de aflaatpraktijk, de rijkdom van de kerk, de macht van de paus en de heiligenverering.",
+      "category": "2.3 De Reformatie",
+      "hint": "aflaat"
+    },
+    {
+      "front": "Hoe leidde de Reformatie tot een splitsing van de kerk in meerdere stromingen?",
+      "back": "Door de kritiek van Luther en anderen ontstonden naast de katholieke kerk ook protestantse kerken zoals het lutheranisme en calvinisme.",
+      "category": "2.3 De Reformatie",
+      "hint": "protestants"
+    },
+    {
+      "front": "Welke politiek-bestuurlijke en culturele gevolgen had de Reformatie?",
+      "back": "Vorsten bepaalden vaak het geloof in hun gebied. Europa raakte religieus verdeeld en er ontstonden godsdienstoorlogen.",
+      "category": "2.3 De Reformatie",
+      "hint": "godsdienstoorlogen"
+    },
+    {
+      "front": "Welke politieke en religieuze oorzaken had de Nederlandse Opstand?",
+      "back": "De Opstand ontstond door verzet tegen geloofsvervolging en tegen de centralisatiepolitiek van de Spaanse koning.",
+      "category": "2.4 De Opstand in Europees perspectief",
+      "hint": "centralisatie"
+    },
+    {
+      "front": "Hoe leidde de Nederlandse Opstand tot het ontstaan van een zelfstandige republiek?",
+      "back": "Door het afzweren van de Spaanse koning en samenwerking tussen de gewesten ontstond een republiek zonder vorst.",
+      "category": "2.4 De Opstand in Europees perspectief",
+      "hint": "afzweren"
+    },
+    {
+      "front": "Welke religieuze en politieke oorzaken hadden de burgeroorlogen in de 16e en 17e eeuw in Frankrijk en het Duitse Rijk?",
+      "back": "Conflicten ontstonden door religieuze tegenstellingen en machtsstrijd tussen vorsten en onderdanen.",
+      "category": "2.4 De Opstand in Europees perspectief",
+      "hint": "machtsstrijd"
+    },
+    {
+      "front": "Hoe eindigden de burgeroorlogen in de 16e en 17e eeuw in Frankrijk en het Duitse Rijk?",
+      "back": "De oorlogen eindigden door vredesafspraken, zoals de Vrede van Westfalen, die zorgden voor meer stabiliteit.",
+      "category": "2.4 De Opstand in Europees perspectief",
+      "hint": "Westfalen"
+    }
+  ],
+  "begrippen": [
+    {
+      "front": "adel",
+      "back": "Groep mensen met erfelijke voorrechten en invloed",
+      "hint": "erfelijk"
+    },
+    {
+      "front": "calvinisme",
+      "back": "Protestantse stroming gebaseerd op de leer van Calvijn",
+      "hint": "Calvijn"
+    },
+    {
+      "front": "centralisatie",
+      "back": "Het samenbrengen van macht bij één bestuurder",
+      "hint": "macht"
+    },
+    {
+      "front": "christendom",
+      "back": "Geloof gebaseerd op de leer van Jezus Christus",
+      "hint": "Jezus"
+    },
+    {
+      "front": "Contrareformatie",
+      "back": "Reactie van de katholieke kerk op de Reformatie",
+      "hint": "reactie"
+    },
+    {
+      "front": "expansie",
+      "back": "Uitbreiding van macht en invloed",
+      "hint": "uitbreiding"
+    },
+    {
+      "front": "hierarchie",
+      "back": "Rangorde van macht en gezag",
+      "hint": "rangorde"
+    },
+    {
+      "front": "humanisme",
+      "back": "Stroming waarbij de mens en klassieke oudheid centraal staan",
+      "hint": "mens centraal"
+    },
+    {
+      "front": "inquisitie",
+      "back": "Kerkelijke rechtbank die ketters vervolgde",
+      "hint": "rechtbank"
+    },
+    {
+      "front": "ketter",
+      "back": "Iemand die afwijkt van de officiële leer van de kerk",
+      "hint": "afwijken"
+    }
+  ],
+  "extra_begrippen": [
+    {
+      "front": "klassieke cultuur",
+      "back": "Cultuur van de Grieken en Romeinen uit de oudheid",
+      "hint": "Grieken"
+    },
+    {
+      "front": "lutheranisme",
+      "back": "Protestantse stroming gebaseerd op de leer van Maarten Luther",
+      "hint": "Luther"
+    },
+    {
+      "front": "mensbeeld",
+      "back": "Opvattingen over de mens en zijn plaats in de wereld",
+      "hint": "opvattingen"
+    },
+    {
+      "front": "privilege",
+      "back": "Bijzondere rechten voor een bepaalde groep",
+      "hint": "rechten"
+    },
+    {
+      "front": "Reformatie",
+      "back": "Hervormingsbeweging binnen het christendom in de 16e eeuw",
+      "hint": "hervorming"
+    },
+    {
+      "front": "renaissance",
+      "back": "Periode van hernieuwde belangstelling voor de klassieke oudheid",
+      "hint": "hernieuwde belangstelling"
+    },
+    {
+      "front": "republiek",
+      "back": "Staatsvorm zonder koning of erfelijke vorst",
+      "hint": "geen koning"
+    },
+    {
+      "front": "staat",
+      "back": "Politiek georganiseerde samenleving met bestuur en wetten",
+      "hint": "bestuur"
+    },
+    {
+      "front": "tolerantie",
+      "back": "Het toestaan van andere geloven of meningen",
+      "hint": "toestaan"
+    },
+    {
+      "front": "wereldbeeld",
+      "back": "Manier waarop mensen de wereld en hun plaats daarin zien",
+      "hint": "hoe je de wereld ziet"
+    }
+  ],
+  "jaartallen": [
+    {
+      "front": "ca.1300-1600",
+      "back": "Renaissance",
+      "hint": "hergeboorte"
+    },
+    {
+      "front": "ca.1400",
+      "back": "Europese expansie begint",
+      "hint": "expansie"
+    },
+    {
+      "front": "ca.1450",
+      "back": "Uitvinding boekdrukkunst in Europa",
+      "hint": "boeken"
+    },
+    {
+      "front": "1492",
+      "back": "Eerste contact tussen Europa en Amerika",
+      "hint": "Amerika"
+    },
+    {
+      "front": "1517",
+      "back": "Luther publiceert 95 stellingen",
+      "hint": "Luther"
+    },
+    {
+      "front": "1555",
+      "back": "Godsdienstvrede van Augsburg",
+      "hint": "godsdienstvrede"
+    },
+    {
+      "front": "1566",
+      "back": "Beeldenstorm en begin Nederlandse Opstand",
+      "hint": "beeldenstorm"
+    },
+    {
+      "front": "1648",
+      "back": "Vrede van Münster en Vrede van Westfalen",
+      "hint": "vrede"
+    }
+  ]
+};
+
+        let currentCategory = 'leerdoelen';
+        let currentCards = [];
+        let currentIndex = 0;
+        let hintShown = false;
+        let startTime = null;
+        let timerInterval = null;
+        let sessionStarted = false;
+        let sessionDuration = 0;
+        let timeRemaining = 0;
+        let userName = 'Fabian';
+        let cardsViewed = new Set();
+        
+        // Quiz variabelen
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizStreak = 0;
+        let quizAnswers = [];
+
+        const motivationMessages = [
+            "💪 Lekker bezig, {name}!",
+            "🔥 Je bent een strijder, {name}!",
+            "⭐ Nog even doorzetten, je kunt dit!",
+            "🎯 Pak die 8, {name}!",
+            "🚀 Top gedaan! Blijf zo doorgaan!",
+            "💯 {name}, je maakt het waar!",
+            "🏆 Champion in de making!",
+            "⚡ Energie! Lekker gefocust, {name}!",
+            "🎓 Slim bezig, blijf erin!",
+            "🌟 Superster! Je komt er, {name}!",
+            "💪 Doorzetten, je bent bijna een expert!",
+            "🔥 Op weg naar succes!",
+            "✨ Iedere kaart brengt je dichter bij die 8!",
+            "🎉 {name}, je leert als een pro!",
+            "⚔️ Geschiedenis heeft geen kans tegen jou!",
+            "🦁 Leeuwenkracht, {name}!",
+            "🧠 Je hersenen zijn on fire!",
+            "💎 Elke kaart maakt je slimmer!",
+            "🎪 Show them what you got, {name}!",
+            "🌈 Straks schitter je op die toets!"
+        ];
+
+        function saveName() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+            
+            if (name.length === 0) {
+                nameInput.style.borderColor = '#e76f51';
+                nameInput.placeholder = 'Vergeet je naam niet! 😊';
+                return;
+            }
+            
+            userName = name;
+            localStorage.setItem('userName', userName);
+            
+            // Update alle plekken waar de naam verschijnt
+            document.getElementById('userName1').textContent = userName;
+            document.getElementById('userName2').textContent = userName;
+            
+            // Verberg welkomstscherm en toon timer selectie
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('timerSelection').classList.remove('hidden');
+        }
+
+        // Enable enter key op naam input
+        document.addEventListener('DOMContentLoaded', () => {
+            const nameInput = document.getElementById('nameInput');
+            if (nameInput) {
+                nameInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        saveName();
+                    }
+                });
+                
+                // Focus op input bij laden
+                nameInput.focus();
+                
+                // Laad opgeslagen naam
+                const savedName = localStorage.getItem('userName');
+                if (savedName) {
+                    nameInput.value = savedName;
+                }
+            }
+        });
+
+        const categoryNames = {
+            leerdoelen: '🎯 Leerdoelen',
+            begrippen: '📖 Begrippen',
+            extra_begrippen: '📚 Extra begrippen',
+            jaartallen: '📅 Jaartallen'
+        };
+
+        function init() {
+            renderCategorySelector();
+            loadCategory(currentCategory);
+            // Timer selectie scherm wordt automatisch getoond
+        }
+
+        function startSession(minutes) {
+            sessionDuration = minutes * 60; // converteer naar seconden
+            timeRemaining = sessionDuration;
+            
+            // Verberg timer selectie scherm
+            document.getElementById('timerSelection').classList.add('hidden');
+            
+            // Start de timer
+            startTime = Date.now();
+            sessionStarted = true;
+            showMotivation();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                
+                if (sessionDuration === 0) {
+                    // Geen limiet - tel omhoog
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+                    document.getElementById('timerDisplay').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else {
+                    // Met limiet - tel omlaag
+                    timeRemaining = sessionDuration - elapsed;
+                    
+                    if (timeRemaining <= 0) {
+                        // Tijd is om!
+                        stopTimer();
+                        showSessionComplete();
+                        return;
+                    }
+                    
+                    const minutes = Math.floor(timeRemaining / 60);
+                    const seconds = timeRemaining % 60;
+                    document.getElementById('timerDisplay').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    
+                    // Waarschuwing bij 1 minuut
+                    if (timeRemaining === 60) {
+                        showTimeWarning();
+                    }
+                    
+                    // Verander kleur bij laatste 2 minuten
+                    if (timeRemaining <= 120) {
+                        document.getElementById('timer').style.background = 
+                            'linear-gradient(135deg, #e76f51, #d45a3c)';
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+        }
+
+        function showTimeWarning() {
+            const warning = document.getElementById('timerWarning');
+            warning.classList.add('active');
+            setTimeout(() => {
+                warning.classList.remove('active');
+            }, 3000);
+        }
+
+        function showSessionComplete() {
+            // Vraag of gebruiker quiz wil doen
+            if (confirm(`⏰ Tijd om, ${userName}! Wil je een quiz doen om je echte cijfer te zien?`)) {
+                startQuiz();
+            }
+        }
+
+        function showMotivation() {
+            const msgElement = document.getElementById('motivationMessage');
+            const randomMsg = motivationMessages[Math.floor(Math.random() * motivationMessages.length)];
+            msgElement.textContent = randomMsg.replace('{name}', userName);
+            msgElement.style.animation = 'none';
+            setTimeout(() => {
+                msgElement.style.animation = 'fadeIn 0.6s ease';
+            }, 10);
+        }
+
+        function renderCategorySelector() {
+            const selector = document.getElementById('categorySelector');
+            selector.innerHTML = Object.keys(flashcardsData).map(key => `
+                <button class="category-btn ${key === currentCategory ? 'active' : ''}" 
+                        onclick="loadCategory('${key}')">
+                    ${categoryNames[key]}
+                    <span class="count">${flashcardsData[key].length} kaarten</span>
+                </button>
+            `).join('');
+        }
+
+        function loadCategory(category) {
+            currentCategory = category;
+            currentCards = [...flashcardsData[category]];
+            currentIndex = 0;
+            renderCategorySelector();
+            renderCard();
+            updateProgress();
+        }
+
+        function renderCard() {
+            const cardArea = document.getElementById('cardArea');
+            
+            if (currentCards.length === 0) {
+                cardArea.innerHTML = `
+                    <div class="empty-state">
+                        <h2>🎉 Geweldig gedaan!</h2>
+                        <p>Alle kaarten zijn afgerond. Klik op een andere categorie om verder te gaan!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const card = currentCards[currentIndex];
+            hintShown = false;
+            
+            // Track bekeken kaarten
+            cardsViewed.add(JSON.stringify(card));
+            
+            cardArea.innerHTML = `
+                <div class="card-container">
+                    <div class="card" id="flashcard" onclick="flipCard()">
+                        <div class="card-face card-front">
+                            ${card.category ? `<div class="category-label">${card.category}</div>` : ''}
+                            <button class="hint-button" onclick="showHint(event)">💡 Hint</button>
+                            <div class="card-content">${card.front}</div>
+                            <div id="hintDisplay"></div>
+                            <div class="flip-hint">👆 Klik om om te draaien</div>
+                        </div>
+                        <div class="card-face card-back">
+                            <div class="card-content">${card.back}</div>
+                            <div class="flip-hint">👆 Klik om terug te draaien</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="nav-btn" onclick="previousCard()" ${currentIndex === 0 ? 'disabled' : ''}>
+                        ← Vorige
+                    </button>
+                    <button class="nav-btn" onclick="nextCard()" ${currentIndex === currentCards.length - 1 ? 'disabled' : ''}>
+                        Volgende →
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const totalCards = Object.values(flashcardsData).reduce((sum, cat) => sum + cat.length, 0);
+            progress.textContent = `Bekeken: ${cardsViewed.size} / ${totalCards}`;
+        }
+
+        function showHint(event) {
+            event.stopPropagation(); // Voorkom dat de kaart omdraait
+            
+            if (hintShown) return; // Toon hint maar 1x per kaart
+            
+            const card = currentCards[currentIndex];
+            const hintDisplay = document.getElementById('hintDisplay');
+            
+            if (card.hint) {
+                hintShown = true;
+                hintDisplay.innerHTML = `<div class="hint-display">💡 Hint: ${card.hint}</div>`;
+                
+                // Motivatie voor het gebruiken van hint
+                const encouragement = [
+                    `Goed dat je hulp vraagt, ${userName}!`,
+                    "Slim! Stapje voor stapje leren werkt!",
+                    "Probeer nu zelf het antwoord te vinden!",
+                    "Je komt er zo! Denk na over de hint!"
+                ];
+                const msgElement = document.getElementById('motivationMessage');
+                msgElement.textContent = encouragement[Math.floor(Math.random() * encouragement.length)];
+            }
+        }
+
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            card.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < currentCards.length - 1) {
+                currentIndex++;
+                renderCard();
+                updateProgress();
+                showMotivation();
+            }
+        }
+
+        function previousCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCard();
+                updateProgress();
+                showMotivation();
+            }
+        }
+
+        function shuffleCards() {
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentIndex = 0;
+            renderCard();
+            updateProgress();
+            showMotivation();
+        }
+
+        // === QUIZ FUNCTIES ===
+        
+        function startQuiz() {
+            // Genereer 10 random vragen
+            quizQuestions = generateQuizQuestions();
+            currentQuizIndex = 0;
+            quizScore = 0;
+            quizStreak = 0;
+            quizAnswers = [];
+            
+            // Toon quiz container
+            document.getElementById('quizContainer').classList.add('active');
+            stopTimer(); // Stop de study timer
+            
+            // Render eerste vraag
+            renderQuizQuestion();
+        }
+
+        function generateQuizQuestions() {
+            const questions = [];
+            const allCards = [];
+            
+            // Verzamel alle kaarten
+            Object.keys(flashcardsData).forEach(category => {
+                flashcardsData[category].forEach(card => {
+                    allCards.push({ ...card, categoryType: category });
+                });
+            });
+            
+            // Shuffle
+            const shuffled = allCards.sort(() => Math.random() - 0.5);
+            
+            // Selecteer 10 vragen met goede verdeling
+            const selected = [];
+            const distribution = {
+                leerdoelen: 0,
+                begrippen: 0,
+                extra_begrippen: 0,
+                jaartallen: 0
+            };
+            
+            // Target: 4 leerdoelen, 3 begrippen, 2 extra begrippen, 1-2 jaartallen
+            const targets = {
+                leerdoelen: 4,
+                begrippen: 3,
+                extra_begrippen: 2,
+                jaartallen: 1
+            };
+            
+            for (const card of shuffled) {
+                if (selected.length >= 10) break;
+                
+                const cat = card.categoryType;
+                if (distribution[cat] < targets[cat]) {
+                    selected.push(card);
+                    distribution[cat]++;
+                }
+            }
+            
+            // Vul aan tot 10 als nodig
+            for (const card of shuffled) {
+                if (selected.length >= 10) break;
+                if (!selected.includes(card)) {
+                    selected.push(card);
+                }
+            }
+            
+            // Bepaal vraagtype voor elke vraag
+            return selected.map((card, index) => {
+                let type;
+                if (index < 5) type = 'quick'; // Eerste 5: Quick choice
+                else if (index < 8) type = 'swipe'; // 3: Swipe
+                else type = 'multiple'; // 2: Multiple choice
+                
+                return {
+                    ...card,
+                    type: type,
+                    options: generateOptions(card)
+                };
+            });
+        }
+
+        function generateOptions(card) {
+            const allCards = [];
+            Object.keys(flashcardsData).forEach(category => {
+                flashcardsData[category].forEach(c => {
+                    allCards.push(c);
+                });
+            });
+            
+            // Voor swipe: genereer waar/onwaar statement
+            if (card.type === 'swipe') {
+                // 50% kans op waar statement
+                if (Math.random() < 0.5) {
+                    return {
+                        statement: `${card.front}: ${card.back}`,
+                        correct: true
+                    };
+                } else {
+                    // Genereer fout statement door verkeerd antwoord te koppelen
+                    const wrongCard = allCards.filter(c => c.back !== card.back)[Math.floor(Math.random() * allCards.length)];
+                    return {
+                        statement: `${card.front}: ${wrongCard.back}`,
+                        correct: false
+                    };
+                }
+            }
+            
+            // Voor quick/multiple: genereer opties
+            const options = [card.back]; // Correcte antwoord
+            const others = allCards.filter(c => c.back !== card.back && c.categoryType === card.categoryType);
+            
+            // Voeg foute antwoorden toe
+            while (options.length < (card.type === 'quick' ? 2 : 4) && others.length > 0) {
+                const randomIndex = Math.floor(Math.random() * others.length);
+                const wrongOption = others.splice(randomIndex, 1)[0];
+                if (!options.includes(wrongOption.back)) {
+                    options.push(wrongOption.back);
+                }
+            }
+            
+            // Shuffle opties
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function renderQuizQuestion() {
+            const question = quizQuestions[currentQuizIndex];
+            const content = document.getElementById('quizContent');
+            
+            // Update header
+            document.getElementById('quizQuestionNumber').textContent = `Vraag ${currentQuizIndex + 1}/10`;
+            document.getElementById('quizProgressFill').style.width = `${((currentQuizIndex + 1) / 10) * 100}%`;
+            
+            // Update streak
+            if (quizStreak > 0) {
+                document.getElementById('quizStreak').style.display = 'block';
+                document.getElementById('quizStreak').textContent = `🔥 ${quizStreak}`;
+            } else {
+                document.getElementById('quizStreak').style.display = 'none';
+            }
+            
+            const typeLabels = {
+                quick: '⚡ SNEL KIEZEN',
+                swipe: '👆 SWIPE',
+                multiple: '🎯 KIES HET JUISTE'
+            };
+            
+            if (question.type === 'swipe') {
+                content.innerHTML = `
+                    <div class="quiz-card">
+                        <div class="quiz-type-label">${typeLabels[question.type]}</div>
+                        <div class="quiz-question">Is dit WAAR of FOUT?</div>
+                        <div class="swipe-container">
+                            <div class="swipe-card" id="swipeCard">
+                                ${question.options.statement}
+                            </div>
+                        </div>
+                        <div class="swipe-hints">
+                            <div class="swipe-hint left">← FOUT</div>
+                            <div class="swipe-hint right">WAAR →</div>
+                        </div>
+                        <div class="quick-choice" style="margin-top: 30px;">
+                            <button class="quick-btn" onclick="answerSwipe(false)">
+                                <div class="emoji">❌</div>
+                                <div>FOUT</div>
+                            </button>
+                            <button class="quick-btn" onclick="answerSwipe(true)">
+                                <div class="emoji">✅</div>
+                                <div>WAAR</div>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback" id="quizFeedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'quick') {
+                content.innerHTML = `
+                    <div class="quiz-card">
+                        <div class="quiz-type-label">${typeLabels[question.type]}</div>
+                        <div class="quiz-question">${question.front}</div>
+                        <div class="quick-choice">
+                            <button class="quick-btn" onclick="answerQuick(0)">
+                                <div class="emoji">A</div>
+                                <div>${question.options[0].substring(0, 50)}${question.options[0].length > 50 ? '...' : ''}</div>
+                            </button>
+                            <button class="quick-btn" onclick="answerQuick(1)">
+                                <div class="emoji">B</div>
+                                <div>${question.options[1].substring(0, 50)}${question.options[1].length > 50 ? '...' : ''}</div>
+                            </button>
+                        </div>
+                        <div class="quiz-feedback" id="quizFeedback"></div>
+                    </div>
+                `;
+            } else {
+                // Multiple choice
+                content.innerHTML = `
+                    <div class="quiz-card">
+                        <div class="quiz-type-label">${typeLabels[question.type]}</div>
+                        <div class="quiz-question">${question.front}</div>
+                        <div class="quiz-options">
+                            ${question.options.map((opt, idx) => `
+                                <div class="quiz-option" onclick="answerMultiple(${idx})">
+                                    ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="quiz-feedback" id="quizFeedback"></div>
+                    </div>
+                `;
+            }
+        }
+
+        function answerSwipe(userAnswer) {
+            const question = quizQuestions[currentQuizIndex];
+            const correct = userAnswer === question.options.correct;
+            showQuizFeedback(correct);
+        }
+
+        function answerQuick(selectedIndex) {
+            const question = quizQuestions[currentQuizIndex];
+            const correct = question.options[selectedIndex] === question.back;
+            
+            // Visual feedback
+            const buttons = document.querySelectorAll('.quick-btn');
+            buttons.forEach((btn, idx) => {
+                btn.classList.add('disabled');
+                if (idx === selectedIndex) {
+                    btn.classList.add(correct ? 'correct' : 'incorrect');
+                }
+                if (question.options[idx] === question.back) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            showQuizFeedback(correct);
+        }
+
+        function answerMultiple(selectedIndex) {
+            const question = quizQuestions[currentQuizIndex];
+            const correct = question.options[selectedIndex] === question.back;
+            
+            // Visual feedback
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                if (idx === selectedIndex) {
+                    opt.classList.add(correct ? 'correct' : 'incorrect');
+                }
+                if (question.options[idx] === question.back) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            showQuizFeedback(correct);
+        }
+
+        function showQuizFeedback(correct) {
+            const feedback = document.getElementById('quizFeedback');
+            quizAnswers.push(correct);
+            
+            if (correct) {
+                quizScore++;
+                quizStreak++;
+                const messages = [
+                    `🔥 Correct, ${userName}!`,
+                    '💯 Yes! Perfect!',
+                    '⚡ Lekker bezig!',
+                    '🎯 Raak!',
+                    '💪 Top antwoord!'
+                ];
+                feedback.textContent = messages[Math.floor(Math.random() * messages.length)];
+                feedback.className = 'quiz-feedback correct';
+                
+                // Confetti bij streak
+                if (quizStreak === 3 || quizStreak === 5) {
+                    celebrate();
+                }
+            } else {
+                quizStreak = 0;
+                const messages = [
+                    '😅 Oeps! Volgende keer beter!',
+                    '💪 Bijna! Blijf oefenen!',
+                    '🎯 Net niet, maar je leert ervan!',
+                    '📚 Deze moet je nog even herhalen!'
+                ];
+                feedback.textContent = messages[Math.floor(Math.random() * messages.length)];
+                feedback.className = 'quiz-feedback incorrect';
+            }
+            
+            // Toon volgende knop
+            setTimeout(() => {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'quiz-next-btn';
+                nextBtn.textContent = currentQuizIndex < 9 ? 'Volgende →' : 'Zie Resultaat! 🎉';
+                nextBtn.onclick = nextQuizQuestion;
+                feedback.after(nextBtn);
+            }, 800);
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            
+            if (currentQuizIndex < 10) {
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            const content = document.getElementById('quizContent');
+            const percentage = (quizScore / 10) * 100;
+            
+            // Bereken cijfer
+            const grade = (quizScore / 10) * 10;
+            
+            let emoji = '';
+            let message = '';
+            
+            if (grade >= 8) {
+                emoji = '🏆';
+                message = `LEGENDARY, ${userName}! Die 8+ is binnen! Ga zo door! 🔥`;
+            } else if (grade >= 7) {
+                emoji = '💪';
+                message = `Goed bezig, ${userName}! Nog een paar kaarten herhalen en je hebt die 8!`;
+            } else if (grade >= 6) {
+                emoji = '👍';
+                message = `Niet slecht, ${userName}! Nog wat oefenen en je bent er!`;
+            } else if (grade >= 5.5) {
+                emoji = '📚';
+                message = `Net voldoende! Blijf oefenen, ${userName}!`;
+            } else {
+                emoji = '💡';
+                message = `Nog even doorzetten, ${userName}! Herhaal de kaarten en probeer opnieuw!`;
+            }
+            
+            content.innerHTML = `
+                <div class="quiz-results">
+                    <h2>${emoji} Quiz Voltooid!</h2>
+                    <div class="quiz-score">${quizScore}/10</div>
+                    <div class="quiz-grade">Cijfer: ${grade.toFixed(1)}</div>
+                    <p style="font-size: 1.3rem; margin: 30px 0; line-height: 1.6;">${message}</p>
+                    
+                    <div style="margin: 30px 0;">
+                        <div style="font-size: 1.1rem; margin: 10px 0;">✅ Goed: ${quizScore}</div>
+                        <div style="font-size: 1.1rem; margin: 10px 0;">❌ Fout: ${10 - quizScore}</div>
+                        <div style="font-size: 1.1rem; margin: 10px 0;">📊 Percentage: ${percentage}%</div>
+                    </div>
+                    
+                    <button class="quiz-next-btn" onclick="closeQuiz()" style="margin: 10px;">
+                        ← Terug naar Oefenen
+                    </button>
+                    <button class="quiz-next-btn" onclick="startQuiz()" style="margin: 10px; background: var(--primary);">
+                        🔄 Nog een Quiz!
+                    </button>
+                </div>
+            `;
+            
+            // Confetti bij goede score
+            if (grade >= 8) {
+                setTimeout(celebrate, 500);
+            }
+        }
+
+        function closeQuiz() {
+            document.getElementById('quizContainer').classList.remove('active');
+            if (sessionDuration > 0) startTimer(); // Herstart timer als er een limiet is
+        }
+
+        function celebrate() {
+            const colors = ['#f4a261', '#e76f51', '#2c5f2d', '#e9c46a'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.classList.add('active'), 10);
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryModal').classList.remove('active');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
