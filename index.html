@@ -1832,29 +1832,25 @@
                 }
             }
             
-            // Bepaal vraagtype voor elke vraag
+            // Bepaal vraagtype en genereer opties
             return selected.map((card, index) => {
                 let type;
                 if (index < 5) type = 'quick'; // Eerste 5: Quick choice
                 else if (index < 8) type = 'swipe'; // 3: Swipe
                 else type = 'multiple'; // 2: Multiple choice
                 
+                // Zet type EERST
+                const questionCard = { ...card, type: type };
+                
+                // Dan genereer opties met het type al ingesteld
                 return {
-                    ...card,
-                    type: type,
-                    options: generateOptions(card)
+                    ...questionCard,
+                    options: generateOptions(questionCard, allCards)
                 };
             });
         }
 
-        function generateOptions(card) {
-            const allCards = [];
-            Object.keys(flashcardsData).forEach(category => {
-                flashcardsData[category].forEach(c => {
-                    allCards.push(c);
-                });
-            });
-            
+        function generateOptions(card, allCards) {
             // Voor swipe: genereer waar/onwaar statement
             if (card.type === 'swipe') {
                 // 50% kans op waar statement
@@ -1865,7 +1861,9 @@
                     };
                 } else {
                     // Genereer fout statement door verkeerd antwoord te koppelen
-                    const wrongCard = allCards.filter(c => c.back !== card.back)[Math.floor(Math.random() * allCards.length)];
+                    const wrongCards = allCards.filter(c => c.back !== card.back);
+                    if (wrongCards.length === 0) return { statement: `${card.front}: ${card.back}`, correct: true };
+                    const wrongCard = wrongCards[Math.floor(Math.random() * wrongCards.length)];
                     return {
                         statement: `${card.front}: ${wrongCard.back}`,
                         correct: false
@@ -1877,12 +1875,26 @@
             const options = [card.back]; // Correcte antwoord
             const others = allCards.filter(c => c.back !== card.back && c.categoryType === card.categoryType);
             
+            const numOptions = card.type === 'quick' ? 2 : 4;
+            
             // Voeg foute antwoorden toe
-            while (options.length < (card.type === 'quick' ? 2 : 4) && others.length > 0) {
+            while (options.length < numOptions && others.length > 0) {
                 const randomIndex = Math.floor(Math.random() * others.length);
                 const wrongOption = others.splice(randomIndex, 1)[0];
                 if (!options.includes(wrongOption.back)) {
                     options.push(wrongOption.back);
+                }
+            }
+            
+            // Als niet genoeg opties in dezelfde categorie, pak uit andere
+            if (options.length < numOptions) {
+                const otherCards = allCards.filter(c => c.back !== card.back && !options.includes(c.back));
+                while (options.length < numOptions && otherCards.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * otherCards.length);
+                    const wrongOption = otherCards.splice(randomIndex, 1)[0];
+                    if (!options.includes(wrongOption.back)) {
+                        options.push(wrongOption.back);
+                    }
                 }
             }
             
